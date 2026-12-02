@@ -1,6 +1,21 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## Unreleased
+
+### Double
+
+`mpfix/double_math.h` has the functions of `mpfix/math.h` for `double`, such as
+`mpfix::exp(double)`, correctly rounded and identical to CORE-MATH's. They are
+the generic functions at 53 bits, 7 to 107 times slower than CORE-MATH.
+
+### Debugging
+
+`debug/` has natvis visualizers for Visual Studio, VS Code, CLion and WinDbg,
+embedded in the PDB when MSVC links `mpfix::mpfix`, and pretty printers for gdb
+and summaries for lldb that show the exact value of a Float, Complex and Boost
+number.
+
+## 0.1.0 (2026-11-05)
 
 The first release. Until 1.0, the interface may still change between minor
 versions.
@@ -34,12 +49,6 @@ optional `mpfix::Context`; the operators round to nearest-even without flags.
   `erfc`, `tgamma`, `lgamma` and `pi<F>()`. Exact results raise no flags.
   These need E of at most 26.
 
-### Double
-
-`mpfix/double_math.h` has the functions of `mpfix/math.h` for `double`, such as
-`mpfix::exp(double)`, correctly rounded and identical to CORE-MATH's. They are
-the generic functions at 53 bits, 7 to 107 times slower than CORE-MATH.
-
 ### Complex numbers
 
 `mpfix/complex.h` has the interface of `std::complex` and the special values of
@@ -60,13 +69,6 @@ ulp plus about 2^-60.
   or later, or the standalone Boost.Multiprecision; tested with Boost 1.92.
 - CMake: the target `mpfix::mpfix`, from `add_subdirectory`, `FetchContent` or
   an installed package found with `find_package(mpfix)`.
-
-### Debugging
-
-`debug/` has natvis visualizers for Visual Studio, VS Code, CLion and WinDbg,
-embedded in the PDB when MSVC links `mpfix::mpfix`, and pretty printers for gdb
-and summaries for lldb that show the exact value of a Float, Complex and Boost
-number.
 
 ### Speed
 

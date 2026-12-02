@@ -64,7 +64,7 @@ or beat MPFR at 128 to 512 bits, with permissive licensing and Eigen support.
    Berkeley TestFloat 3e for binary16, 32, 64 and 128, all results and flags
    in all modes; libFuzzer targets for arithmetic and text against MPFR;
    weekly long runs; install rules with a CMake package; a benchmark summary
-   and current MSVC figures. To do: tag the first release.
+   and current MSVC figures; the first release tagged, v0.1.0. Done.
 
 ## Postponed
 
