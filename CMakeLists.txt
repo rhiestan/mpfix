@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(mpfix VERSION 0.1.0 LANGUAGES C CXX)
+project(mpfix VERSION 0.2.0 LANGUAGES C CXX)
 
 option(MPFIX_BUILD_TESTS "Build the unit tests" ${PROJECT_IS_TOP_LEVEL})
 option(MPFIX_USE_LOCAL_DEPS
