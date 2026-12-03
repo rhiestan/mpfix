@@ -85,6 +85,11 @@ eigenvalue decompositions, the real Schur form, inverses and determinants.
 `mpfix/eigen.h` includes `mpfix/math.h`, so Eigen finds `exp`, `log`, `sin`,
 `atan2`, `pow`, `hypot` and the rest.
 
+Eigen 3.4.0 works too, with limits: `ComplexSchur`, `ComplexEigenSolver` and
+`allFinite()` do not compile for `mpfix::Complex`, `Random()` does not fill all
+of F's fraction bits, and `Eigen::FullPrecision` prints too few digits to read
+back exactly; pass `std::numeric_limits<F>::max_digits10` instead.
+
 `mpfix/eigen.h` also makes `mpfix::Complex<F>` a complex scalar, which mixes
 with F in expressions: `Eigen::Matrix<mpfix::complex256, Eigen::Dynamic,
 Eigen::Dynamic>` works with the same decompositions and with `ComplexSchur` and

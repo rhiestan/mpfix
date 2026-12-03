@@ -16,6 +16,11 @@
 // eigenvalues of real matrices, of EigenSolver, RealSchur's eigenvalues() and
 // the like, are std::complex<F>, which is unspecified for F and does not
 // compile with MSVC's standard library; see docs/COMPLEX.md.
+//
+// With Eigen 3.4, ComplexSchur, ComplexEigenSolver and allFinite() do not
+// compile for mpfix::Complex, since they expect std::complex, Random() does
+// not fill all of F's fraction bits, and FullPrecision prints digits10 digits,
+// as for double, which do not read back exactly.
 
 #ifndef MPFIX_EIGEN_H_
 #define MPFIX_EIGEN_H_
@@ -99,7 +104,10 @@ struct NumTraits<mpfix::Complex<mpfix::Float<P, E>>> {
   }
 };
 
-
+// random_float_impl is internal to Eigen, and 3.4 does not have it. There,
+// Random() is Eigen's generic one, which does not fill all of Float's fraction
+// bits.
+#if EIGEN_VERSION_AT_LEAST(3, 4, 90)
 namespace internal {
 
 // Random values with all of Float's fraction bits, not just double's, which is
@@ -126,6 +134,7 @@ struct random_float_impl<mpfix::Float<P, E>, false> {
 };
 
 }  // namespace internal
+#endif
 }  // namespace Eigen
 
 #endif  // MPFIX_EIGEN_H_

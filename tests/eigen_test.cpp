@@ -196,6 +196,7 @@ TYPED_TEST(EigenDecompositions, SingularValues) {
         EXPECT_TRUE(s(i - 1) >= s(i)) << what << ": unsorted";
       }
     };
+#if EIGEN_VERSION_AT_LEAST(3, 4, 90)
     check(
         Eigen::JacobiSVD<Matrix<F>, Eigen::ComputeThinU | Eigen::ComputeThinV>(
             a),
@@ -203,6 +204,11 @@ TYPED_TEST(EigenDecompositions, SingularValues) {
     check(
         Eigen::BDCSVD<Matrix<F>, Eigen::ComputeThinU | Eigen::ComputeThinV>(a),
         "BDCSVD");
+#else
+    constexpr int kThin = Eigen::ComputeThinU | Eigen::ComputeThinV;
+    check(Eigen::JacobiSVD<Matrix<F>>(a, kThin), "JacobiSVD");
+    check(Eigen::BDCSVD<Matrix<F>>(a, kThin), "BDCSVD");
+#endif
   }
 }
 
@@ -326,8 +332,13 @@ TYPED_TEST(EigenComplex, Decompositions) {
     const Matrix<C> a = RandomComplexMatrix<F>(random, n, n);
     const Matrix<C> identity = Matrix<C>::Identity(n, n);
 
+#if EIGEN_VERSION_AT_LEAST(3, 4, 90)
     const Eigen::JacobiSVD<Matrix<C>, Eigen::ComputeThinU | Eigen::ComputeThinV>
         svd(a);
+#else
+    const Eigen::JacobiSVD<Matrix<C>> svd(
+        a, Eigen::ComputeThinU | Eigen::ComputeThinV);
+#endif
     const Matrix<C>& u = svd.matrixU();
     const Matrix<C>& v = svd.matrixV();
     // The singular values are real, and mix with the complex factors.
@@ -344,6 +355,8 @@ TYPED_TEST(EigenComplex, Decompositions) {
     ExpectSmallComplex<F>(hermitian * w - w * lambda.template cast<C>().asDiagonal(),
                    ComplexNorm<F>(hermitian), n, "Hermitian eigenvectors");
 
+    // Eigen 3.4 makes these two with std::complex<RealScalar>, not C.
+#if EIGEN_VERSION_AT_LEAST(3, 4, 90)
     // The complex Schur form and the eigenvalues of a general matrix.
     const Eigen::ComplexSchur<Matrix<C>> schur(a);
     ASSERT_EQ(schur.info(), Eigen::Success);
@@ -356,6 +369,7 @@ TYPED_TEST(EigenComplex, Decompositions) {
     const Vector<C>& values = solver.eigenvalues();
     ExpectSmallComplex<F>(a * vectors - vectors * values.asDiagonal(),
                    ComplexNorm<F>(a) * ComplexNorm<F>(vectors), n, "ComplexEigenSolver");
+#endif
   }
 }
 
@@ -380,7 +394,10 @@ TEST(EigenComplex, MixedExpressions) {
   EXPECT_EQ(m.norm(), sqrt(F(20)));
   EXPECT_TRUE(m.trace() == C(F(4), F(3)));
   EXPECT_EQ(m.cwiseAbs()(1, 1), sqrt(F(13)));
+#if EIGEN_VERSION_AT_LEAST(3, 4, 90)
+  // Eigen 3.4 has allFinite for std::complex only.
   EXPECT_TRUE(m.allFinite());
+#endif
   EXPECT_TRUE(m.isApprox(m * C(F(1), scalbn(F(1), -120))));
   const Eigen::Matrix<C, 2, 1> random = Eigen::Matrix<C, 2, 1>::Random();
   EXPECT_TRUE(abs(random(0).real()) <= F(1) && abs(random(1).imag()) <= F(1));
@@ -412,13 +429,16 @@ TEST(Eigen, ReadmeExample) {
   std::ostringstream out;
   out << x.format(Eigen::IOFormat(Eigen::FullPrecision)) << '\n';
 
-  // Random entries lie in [-1, 1] and use more than double's 53 bits.
+  // Random entries lie in [-1, 1] and, where mpfix/eigen.h can provide them,
+  // use more than double's 53 bits.
   EXPECT_TRUE(a.cwiseAbs().maxCoeff() <= binary256(1));
+#if EIGEN_VERSION_AT_LEAST(3, 4, 90)
   int long_entries = 0;
   for (const binary256& entry : a.reshaped()) {
     if (binary256(static_cast<double>(entry)) != entry) ++long_entries;
   }
   EXPECT_GT(long_entries, 90);
+#endif
   ExpectSmall<binary256>(a * x - Matrix::Ones(10, 1),
                          Norm<binary256>(a) * Norm<binary256>(x), 10,
                          "README solve");
@@ -452,7 +472,13 @@ TEST(Eigen, ExpressionsAndPrinting) {
   // FullPrecision prints NumTraits::max_digits10 digits, which read back
   // exactly.
   out.str("");
+#if EIGEN_VERSION_AT_LEAST(3, 4, 90)
   out << row.format(Eigen::IOFormat(Eigen::FullPrecision));
+#else
+  // Eigen 3.4's FullPrecision is digits10, which does not read back exactly.
+  out << row.format(
+      Eigen::IOFormat(Eigen::NumTraits<binary128>::max_digits10()));
+#endif
   std::istringstream in(out.str());
   binary128 first;
   binary128 second;

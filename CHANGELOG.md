@@ -15,6 +15,11 @@ embedded in the PDB when MSVC links `mpfix::mpfix`, and pretty printers for gdb
 and summaries for lldb that show the exact value of a Float, Complex and Boost
 number.
 
+### Fixed
+
+`mpfix/eigen.h` compiles with Eigen 3.4, where it used to fail on an internal
+template that 3.4 does not have.
+
 ## 0.1.0 (2026-11-05)
 
 The first release. Until 1.0, the interface may still change between minor
