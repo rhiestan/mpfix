@@ -54,5 +54,6 @@ The decoding of both scripts is in `mpfix_format.py`, which does not need a
 debugger. The ctest `debug_visualizer_format` decodes the bytes of about 2900
 values, in six formats, and compares the text with the library's `to_string`.
 The natvis file is checked against Visual Studio's schema, and its output with
-WinDbg's `dx`. The debugger-facing parts of the gdb and lldb scripts, the
-registration and reading the memory, are not yet tested against the debuggers.
+WinDbg's `dx`. The scripts have been tried by hand: gdb 17.1 on Linux, on
+programs built with GCC 15 and Clang 21, and lldb 21.1.8 on Windows, on programs
+built with Clang 21 with DWARF debug information (`-gdwarf -fuse-ld=lld`).

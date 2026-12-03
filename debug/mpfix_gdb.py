@@ -17,6 +17,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mpfix_format  # noqa: E402
 
 
+def _referred(value):
+    """The value itself, also for a reference to it, whose size and address are
+    the reference's own."""
+    references = (gdb.TYPE_CODE_REF, gdb.TYPE_CODE_RVALUE_REF)
+    if value.type.strip_typedefs().code in references:
+        return value.referenced_value()
+    return value
+
+
 def _float_parameters(value):
     """(P, E) of a Float value or type."""
     type_ = value.type if hasattr(value, "type") else value
@@ -33,6 +42,7 @@ def _float_parameters(value):
 def _read_float(value):
     """The Decoded of a Float, read as bytes, which are the same whatever the
     standard library's std::array is made of."""
+    value = _referred(value)
     precision, exponent_bits = _float_parameters(value)
     size = value.type.strip_typedefs().sizeof
     if value.address is not None:

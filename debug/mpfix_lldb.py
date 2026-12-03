@@ -21,6 +21,9 @@ _BOOST_REGEX = (r"^boost::multiprecision::number<mpfix::boost_backend<.*>.*>$")
 def _decode(valobj):
     """The Decoded of a Float, or None if its bytes cannot be read."""
     valobj = valobj.GetNonSyntheticValue()
+    # A reference's own size and data are those of an address.
+    if valobj.GetType().GetCanonicalType().IsReferenceType():
+        valobj = valobj.Dereference()
     type_ = valobj.GetType().GetCanonicalType()
     parameters = mpfix_format.parse_float_type(type_.GetName())
     if parameters is None:
@@ -66,10 +69,12 @@ class FloatChildren:
         # A char array built from data, not from an expression: that would
         # need a running process, and fail on a core file.
         target = self.valobj.GetTarget()
+        # The data is the characters without a terminating zero, so the array
+        # is exactly as long as they are.
         data = lldb.SBData.CreateDataFromCString(
             target.GetByteOrder(), target.GetAddressByteSize(), text)
         char_array = target.GetBasicType(lldb.eBasicTypeChar).GetArrayType(
-            len(text) + 1)
+            len(text))
         return self.valobj.CreateValueFromData(name, data, char_array)
 
     def get_child_index(self, name):
@@ -96,15 +101,15 @@ def __lldb_init_module(debugger, internal_dict):
     module = __name__
     category = "mpfix"
     debugger.HandleCommand(
-        'type summary add -x "%s" -F %s.float_summary -w %s' %
+        'type summary add -p -x "%s" -F %s.float_summary -w %s' %
         (_FLOAT_REGEX, module, category))
     debugger.HandleCommand(
-        'type synthetic add -x "%s" --python-class %s.FloatChildren -w %s' %
+        'type synthetic add -p -x "%s" --python-class %s.FloatChildren -w %s' %
         (_FLOAT_REGEX, module, category))
     debugger.HandleCommand(
-        'type summary add -x "%s" -F %s.complex_summary -w %s' %
+        'type summary add -p -x "%s" -F %s.complex_summary -w %s' %
         (_COMPLEX_REGEX, module, category))
     debugger.HandleCommand(
-        'type summary add -x "%s" -F %s.boost_summary -w %s' %
+        'type summary add -p -x "%s" -F %s.boost_summary -w %s' %
         (_BOOST_REGEX, module, category))
     debugger.HandleCommand("type category enable %s" % category)
