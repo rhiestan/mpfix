@@ -1588,10 +1588,10 @@ template <class W>
 struct TrigTables {
   static constexpr int kCount1 = 103;
   static constexpr int kCount2 = 65;
-  std::array<W, kCount1> sin1;
-  std::array<W, kCount1> cos1;
-  std::array<W, kCount2> sin2;
-  std::array<W, kCount2> cos2;
+  std::array<W, kCount1> sin_coarse;
+  std::array<W, kCount1> cos_coarse;
+  std::array<W, kCount2> sin_fine;
+  std::array<W, kCount2> cos_fine;
 
   TrigTables() {
     using Wide = Float<2 * W::kPrecision, 29>;
@@ -1606,8 +1606,8 @@ struct TrigTables {
         cos_out[i] = FloatAccess::Convert<W>(Wide(1) + c, NearestEnv{});
       }
     };
-    fill(kCount1, 7, sin1.data(), cos1.data());
-    fill(kCount2, 14, sin2.data(), cos2.data());
+    fill(kCount1, 7, sin_coarse.data(), cos_coarse.data());
+    fill(kCount2, 14, sin_fine.data(), cos_fine.data());
   }
 };
 
@@ -1654,11 +1654,11 @@ void SinCosReduced(const W& r, W& sin_r, W& cos_r, double& sin_units,
     };
     if (j != 0) {
       const auto index = static_cast<std::size_t>(j < 0 ? -j : j);
-      combine(t.sin2[index], t.cos2[index], j < 0);
+      combine(t.sin_fine[index], t.cos_fine[index], j < 0);
     }
     if (i != 0) {
       const auto index = static_cast<std::size_t>(i);
-      combine(t.sin1[index], t.cos1[index], false);
+      combine(t.sin_coarse[index], t.cos_coarse[index], false);
     }
     sin_r = r.signbit() ? -s.value : s.value;
     cos_r = c.value;
@@ -1879,17 +1879,17 @@ template <class W>
 struct AtanTables {
   static constexpr int kCount1 = 129;
   static constexpr int kCount2 = 65;
-  std::array<W, kCount1> atan1;
-  std::array<W, kCount2> atan2;
+  std::array<W, kCount1> atan_coarse;
+  std::array<W, kCount2> atan_fine;
 
   AtanTables() {
     using Wide = Float<2 * W::kPrecision, 29>;
     for (int i = 0; i < kCount1; ++i) {
-      atan1[static_cast<std::size_t>(i)] = FloatAccess::Convert<W>(
+      atan_coarse[static_cast<std::size_t>(i)] = FloatAccess::Convert<W>(
           AtanByHalving(scalbn(Wide(i), -7)).value, NearestEnv{});
     }
     for (int j = 0; j < kCount2; ++j) {
-      atan2[static_cast<std::size_t>(j)] = FloatAccess::Convert<W>(
+      atan_fine[static_cast<std::size_t>(j)] = FloatAccess::Convert<W>(
           AtanByHalving(scalbn(Wide(j), -14)).value, NearestEnv{});
     }
   }
@@ -1942,12 +1942,13 @@ Tracked<W> AtanNonnegative(const W& a, double a_units) {
     Tracked<W> result{W::Zero(), 0};
     if (!t.value.is_zero()) result = {AtanSeries(t.value), t.units + 10};
     if (j != 0) {
-      const W part = tables.atan2[static_cast<std::size_t>(j < 0 ? -j : j)];
+      const W part = tables.atan_fine[static_cast<std::size_t>(j < 0 ? -j : j)];
       result = TrackedAdd(Tracked<W>{j < 0 ? -part : part, 1.1}, result);
     }
     if (i != 0) {
       result = TrackedAdd(
-          Tracked<W>{tables.atan1[static_cast<std::size_t>(i)], 1.1}, result);
+          Tracked<W>{tables.atan_coarse[static_cast<std::size_t>(i)], 1.1},
+          result);
     }
     // A relative error e of a makes at most e in atan a.
     result.units += a_units;
