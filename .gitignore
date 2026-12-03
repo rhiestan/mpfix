@@ -5,3 +5,4 @@
 /.vscode/
 /CMakeUserPresets.json
 /build-configure.log
+__pycache__/
