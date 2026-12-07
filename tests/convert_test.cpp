@@ -43,24 +43,24 @@ static_assert(std::is_same_v<detail::NativeFormat<float>, Single>);
 
 template <class T>
 T Bits(double x) {
-  return std::bit_cast<T>(x);
+  return detail::BitCast<T>(x);
 }
 
 TEST(Convert, DoubleRoundTripsThroughEveryFormat) {
   std::mt19937_64 random(1);
   for (int i = 0; i < 200000; ++i) {
     const std::uint64_t bits = random();
-    const double x = std::bit_cast<double>(bits);
+    const double x = detail::BitCast<double>(bits);
     const binary128 wide = x;
     const double back = static_cast<double>(wide);
     if (std::isnan(x)) {
       // Signaling NaNs come back quiet; the payload is otherwise kept.
-      EXPECT_EQ(std::bit_cast<std::uint64_t>(back),
+      EXPECT_EQ(detail::BitCast<std::uint64_t>(back),
                 bits | (std::uint64_t{1} << 51));
       continue;
     }
-    ASSERT_EQ(std::bit_cast<std::uint64_t>(back), bits) << x;
-    ASSERT_EQ(std::bit_cast<std::uint64_t>(
+    ASSERT_EQ(detail::BitCast<std::uint64_t>(back), bits) << x;
+    ASSERT_EQ(detail::BitCast<std::uint64_t>(
                   static_cast<double>(binary512(binary256(wide)))),
               bits);
   }
@@ -70,10 +70,10 @@ TEST(Convert, FloatRoundTrips) {
   std::mt19937 random(2);
   for (int i = 0; i < 200000; ++i) {
     const std::uint32_t bits = random();
-    const float x = std::bit_cast<float>(bits);
+    const float x = detail::BitCast<float>(bits);
     if (std::isnan(x)) continue;
     const binary128 wide = x;
-    ASSERT_EQ(std::bit_cast<std::uint32_t>(static_cast<float>(wide)), bits);
+    ASSERT_EQ(detail::BitCast<std::uint32_t>(static_cast<float>(wide)), bits);
     ASSERT_EQ(static_cast<double>(wide), static_cast<double>(x));
   }
 }
@@ -82,12 +82,12 @@ TEST(Convert, DoubleToFloatMatchesHardware) {
   // The host rounds to nearest-even, as the conversion operator does.
   std::mt19937_64 random(3);
   for (int i = 0; i < 200000; ++i) {
-    const double x = std::bit_cast<double>(random());
+    const double x = detail::BitCast<double>(random());
     if (std::isnan(x)) continue;
     const float expected = static_cast<float>(x);
     const float actual = static_cast<float>(Double(x));
-    ASSERT_EQ(std::bit_cast<std::uint32_t>(actual),
-              std::bit_cast<std::uint32_t>(expected))
+    ASSERT_EQ(detail::BitCast<std::uint32_t>(actual),
+              detail::BitCast<std::uint32_t>(expected))
         << x;
   }
 }
@@ -270,7 +270,7 @@ TEST(Convert, ToInteger) {
 TEST(Convert, LongDouble) {
   std::mt19937_64 random(5);
   for (int i = 0; i < 100000; ++i) {
-    const double d = std::bit_cast<double>(random());
+    const double d = detail::BitCast<double>(random());
     if (std::isnan(d)) continue;
     // A long double holds every double exactly on every platform.
     long double x = d;

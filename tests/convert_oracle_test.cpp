@@ -58,9 +58,9 @@ bool CheckConversion(const From& x, Rounding mode) {
     Context native{mode};
     const double d = convert<double>(x, native);
     ok = ok && native.flags == expected.flags &&
-         (x.is_nan()
-              ? d != d
-              : std::bit_cast<std::uint64_t>(d) == expected.value.to_bits()[0]);
+         (x.is_nan() ? d != d
+                     : detail::BitCast<std::uint64_t>(d) ==
+                           expected.value.to_bits()[0]);
   }
   if (!ok) {
     ADD_FAILURE() << "P=" << From::kPrecision << " E=" << From::kExponentBits

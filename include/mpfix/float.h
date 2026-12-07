@@ -31,6 +31,7 @@
 #include <compare>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <limits>
 #include <type_traits>
 
@@ -69,6 +70,21 @@ enum class FloatClass : std::uint8_t {
 };
 
 namespace detail {
+
+// std::bit_cast, which libstdc++ 10 does not have.
+template <class To, class From>
+To BitCast(const From& from) noexcept {
+  static_assert(sizeof(To) == sizeof(From));
+  static_assert(std::is_trivially_copyable_v<To> &&
+                std::is_trivially_copyable_v<From>);
+#if defined(__cpp_lib_bit_cast)
+  return std::bit_cast<To>(from);
+#else
+  To to;
+  std::memcpy(&to, &from, sizeof(To));
+  return to;
+#endif
+}
 
 // Rounds to nearest-even and discards flags, for the operators.
 struct NearestEnv {
@@ -303,9 +319,14 @@ constexpr bool ExactlyConvertible() {
   } else if constexpr (std::is_integral_v<T>) {
     return P >= std::numeric_limits<T>::digits &&
            kEmax >= std::numeric_limits<T>::digits;
-  } else {
+  } else if constexpr (BinaryFloatingPoint<T>) {
     return NativeFormatOf<T>::kDigits <= P &&
            NativeFormatOf<T>::kExponentBits <= E;
+  } else {
+    // Not convertible at all. GCC 10 evaluates the explicit-specifier of
+    // the converting constructor before its constraint, so this is reached
+    // for types such as Eigen expressions.
+    return false;
   }
 }
 
@@ -2207,7 +2228,7 @@ class Float {
     if constexpr (detail::NativeFormatOf<T>::kInterchange) {
       using Unsigned = detail::SameSizeUnsigned<T>;
       return Native::from_bits(
-          {static_cast<limb_t>(std::bit_cast<Unsigned>(value))});
+          {static_cast<limb_t>(detail::BitCast<Unsigned>(value))});
     } else {
       // Such as the x87 extended type, with its explicit leading bit, or a
       // long double that is binary128. Payloads are not portable here, so a
@@ -2237,7 +2258,7 @@ class Float {
     const Native x = Native::ConvertFormat(*this, env);
     if constexpr (detail::NativeFormatOf<T>::kInterchange) {
       using Unsigned = detail::SameSizeUnsigned<T>;
-      return std::bit_cast<T>(static_cast<Unsigned>(x.to_bits()[0]));
+      return detail::BitCast<T>(static_cast<Unsigned>(x.to_bits()[0]));
     } else {
       const bool negative = x.signbit();
       T result;

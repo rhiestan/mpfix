@@ -43,7 +43,7 @@ TEST(Limits, MatchDouble) {
   static_assert(L::max_exponent10 == D::max_exponent10);
   static_assert(L::radix == D::radix);
   const auto same = [](const Float<53, 11>& x, double d) {
-    return x.to_bits()[0] == std::bit_cast<std::uint64_t>(d);
+    return x.to_bits()[0] == detail::BitCast<std::uint64_t>(d);
   };
   EXPECT_TRUE(same(L::epsilon(), D::epsilon()));
   EXPECT_TRUE(same(L::round_error(), D::round_error()));

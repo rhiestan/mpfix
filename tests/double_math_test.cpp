@@ -23,7 +23,7 @@ const double kNaN = std::numeric_limits<double>::quiet_NaN();
 double Ulps(double a, double b) {
   if (a == b) return 0;
   const auto ordinal = [](double x) {
-    const auto bits = std::bit_cast<std::int64_t>(x);
+    const auto bits = mpfix::detail::BitCast<std::int64_t>(x);
     return bits < 0 ? std::numeric_limits<std::int64_t>::min() - bits : bits;
   };
   return static_cast<double>(std::abs(ordinal(a) - ordinal(b)));

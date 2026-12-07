@@ -225,13 +225,13 @@ std::vector<Function> Functions() {
 
 // The position of a double in the order of all doubles, as an integer.
 std::int64_t Ordinal(double x) {
-  const auto bits = std::bit_cast<std::int64_t>(x);
+  const auto bits = mpfix::detail::BitCast<std::int64_t>(x);
   return bits < 0 ? std::numeric_limits<std::int64_t>::min() - bits : bits;
 }
 
 bool SameResult(double a, double b) {
   if (std::isnan(a) || std::isnan(b)) return std::isnan(a) && std::isnan(b);
-  return std::bit_cast<std::uint64_t>(a) == std::bit_cast<std::uint64_t>(b);
+  return mpfix::detail::BitCast<std::uint64_t>(a) == mpfix::detail::BitCast<std::uint64_t>(b);
 }
 
 // The difference in ulps, or infinity when one result is not a number or an

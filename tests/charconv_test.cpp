@@ -177,7 +177,7 @@ std::string Printf(const char* format, int precision, double x) {
 
 double RandomDouble(std::mt19937_64& random) {
   for (;;) {
-    const double x = std::bit_cast<double>(random());
+    const double x = detail::BitCast<double>(random());
     if (std::isfinite(x)) return x;
   }
 }
@@ -384,8 +384,8 @@ TEST(Charconv, ParseMatchesStrtod) {
         from_chars(text.data(), text.data() + text.size(), value);
     ASSERT_EQ(result.ec, std::errc{});
     ASSERT_EQ(result.ptr, text.data() + text.size());
-    ASSERT_EQ(std::bit_cast<std::uint64_t>(static_cast<double>(value)),
-              std::bit_cast<std::uint64_t>(expected))
+    ASSERT_EQ(detail::BitCast<std::uint64_t>(static_cast<double>(value)),
+              detail::BitCast<std::uint64_t>(expected))
         << text;
   }
 }
