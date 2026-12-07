@@ -276,8 +276,9 @@ concept BinaryFloatingPoint = std::is_floating_point_v<T> &&
 template <BinaryFloatingPoint T>
 struct NativeFormatOf {
   static constexpr int kDigits = std::numeric_limits<T>::digits;
-  static constexpr int kExponentBits = static_cast<int>(std::bit_width(
-      static_cast<unsigned>(std::numeric_limits<T>::max_exponent)));
+  static constexpr int kExponentBits =
+      std::bit_width(
+          static_cast<unsigned>(std::numeric_limits<T>::max_exponent));
   using type = Float<kDigits, kExponentBits>;
   // Whether T is laid out as the interchange encoding of `type`, which lets
   // its bits be copied directly.

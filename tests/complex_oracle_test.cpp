@@ -88,11 +88,13 @@ constexpr Op kInverse[] = {Op::kAsin,  Op::kAcos,  Op::kAtan,
                            Op::kAsinh, Op::kAcosh, Op::kAtanh};
 
 // MPC before 1.3.0 gets asin(z) wrong for small |Re z| and tiny |Im z|, and
-// computes asinh through asin; with it, those two are not checked.
+// acos(z) for some z just below 1; asinh it computes through asin. With it,
+// those three are not checked.
 constexpr bool kMpcAsinFixed = MPC_VERSION >= MPC_VERSION_NUM(1, 3, 0);
 
 constexpr bool Checked(Op op) {
-  return kMpcAsinFixed || (op != Op::kAsin && op != Op::kAsinh);
+  return kMpcAsinFixed ||
+         (op != Op::kAsin && op != Op::kAcos && op != Op::kAsinh);
 }
 
 template <class F>
@@ -338,8 +340,8 @@ TEST(ComplexOracle, RandomOtherFormats) {
 
 TEST(ComplexOracle, MpcAsinFixed) {
   if (!kMpcAsinFixed) {
-    GTEST_SKIP() << "MPC " MPC_VERSION_STRING " has wrong asin results, fixed "
-                    "in 1.3.0; asin and asinh are not checked";
+    GTEST_SKIP() << "MPC " MPC_VERSION_STRING " has wrong asin and acos results, "
+                    "fixed in 1.3.0; asin, acos and asinh are not checked";
   }
 }
 

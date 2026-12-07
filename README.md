@@ -156,8 +156,8 @@ ctest --preset windows-clang
 
 On Linux and macOS, install GMP, MPFR and MPC with your package manager.
 `exp2m1`, `exp10m1`, `log2p1` and `log10p1` are checked with MPFR 4.2 or later,
-and complex `asin` and `asinh` with MPC 1.3 or later; with older versions, such
-as Ubuntu 22.04's, the tests leave them out:
+and complex `asin`, `acos` and `asinh` with MPC 1.3 or later; with older
+versions, such as Ubuntu 22.04's, the tests leave them out:
 
 ```
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DMPFIX_ENABLE_ORACLE=ON

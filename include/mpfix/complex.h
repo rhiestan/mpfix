@@ -54,13 +54,13 @@ using ComplexSum = Float<4 * F::kPrecision + 8, kComplexExponentBits<F>>;
 // The format of the functions: 64 bits more, and exponents wide enough for
 // F's range squared and for 2^(P + 72), which Kahan's tanh reaches, within the
 // width the real functions support. std::bit_width returns unsigned in
-// libstdc++ 11 and int in later standard libraries (LWG 3656), hence the cast.
+// libstdc++ 11 and int in later standard libraries (LWG 3656), hence max<int>.
 template <class F>
 inline constexpr int kComplexWideExponentBits = (std::min)(
-    26, (std::max)(F::kExponentBits + 2,
-                   static_cast<int>(std::bit_width(
-                       static_cast<unsigned>(F::kPrecision + 72))) +
-                       2));
+    26, (std::max<int>)(F::kExponentBits + 2,
+                        std::bit_width(static_cast<unsigned>(
+                            F::kPrecision + 72)) +
+                            2));
 
 template <class F>
 using ComplexWide =
