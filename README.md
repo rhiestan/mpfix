@@ -1,7 +1,7 @@
 # mpfix
 
 Fixed-size IEEE 754 floating-point types for C++, built for speed at 128 to 512
-bits. Version 0.2.0: see [CHANGELOG.md](CHANGELOG.md), and
+bits. Version 0.2.1: see [CHANGELOG.md](CHANGELOG.md), and
 [docs/PLAN.md](docs/PLAN.md) for the plan.
 
 ## Use

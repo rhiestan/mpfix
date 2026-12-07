@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 (2026-12-07)
 
 ### Fixed
 
@@ -9,6 +9,12 @@
 - The tests build with MPFR 4.1 and MPC 1.2, as on Ubuntu 22.04, leaving out
   the functions those versions lack or get wrong. CI now also builds with
   GCC 11 on Ubuntu 22.04.
+
+### Documentation
+
+The README and `mpfix/math.h` say that `sin`, `cos` and `tan` of arguments
+beyond about 2^32000 compute more bits of 2/pi on their first call, under a
+lock: up to about 0.3 s at binary256 and 8 s at binary512.
 
 ## 0.2.0 (2026-12-03)
 
