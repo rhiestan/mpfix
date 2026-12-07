@@ -87,6 +87,14 @@ constexpr Op kUnary[] = {Op::kSqrt, Op::kExp, Op::kLog, Op::kLog10,
 constexpr Op kInverse[] = {Op::kAsin,  Op::kAcos,  Op::kAtan,
                            Op::kAsinh, Op::kAcosh, Op::kAtanh};
 
+// MPC before 1.3.0 gets asin(z) wrong for small |Re z| and tiny |Im z|, and
+// computes asinh through asin; with it, those two are not checked.
+constexpr bool kMpcAsinFixed = MPC_VERSION >= MPC_VERSION_NUM(1, 3, 0);
+
+constexpr bool Checked(Op op) {
+  return kMpcAsinFixed || (op != Op::kAsin && op != Op::kAsinh);
+}
+
 template <class F>
 Complex<F> ApplyMpfix(Op op, const Complex<F>& z, const Complex<F>& w) {
   switch (op) {
@@ -304,7 +312,7 @@ void CheckRandomly(int iterations, limb_t seed) {
       const bool pole = op == Op::kAtanh ? u.imag().is_zero() && abs(u.real()) == F(1)
                         : op == Op::kAtan ? u.real().is_zero() && abs(u.imag()) == F(1)
                                           : false;
-      if (pole) continue;
+      if (pole || !Checked(op)) continue;
       if (!Check(op, u, u, stats)) return;
     }
     const Complex<F> w = RandomComplex<F>(random, -6, 2);
@@ -328,6 +336,13 @@ TEST(ComplexOracle, RandomOtherFormats) {
   CheckRandomly<Float<11, 5>>(2000, 6);
 }
 
+TEST(ComplexOracle, MpcAsinFixed) {
+  if (!kMpcAsinFixed) {
+    GTEST_SKIP() << "MPC " MPC_VERSION_STRING " has wrong asin results, fixed "
+                    "in 1.3.0; asin and asinh are not checked";
+  }
+}
+
 // The inverse functions over the whole exponent range, where MPC takes up to
 // seconds for one value: few of them.
 TEST(ComplexOracle, InverseExtremes) {
@@ -338,6 +353,7 @@ TEST(ComplexOracle, InverseExtremes) {
     const Complex<F> z =
         LargeOrSmall<F>(random, F::kEmin - F::kPrecision, F::kEmax);
     for (const Op op : kInverse) {
+      if (!Checked(op)) continue;
       if (!Check(op, z, z, stats)) return;
     }
   }

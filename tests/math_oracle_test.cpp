@@ -40,6 +40,16 @@ enum class Function {
   kLog10p1
 };
 
+// exp2m1, exp10m1, log2p1 and log10p1 are in MPFR from 4.2.0; with an older
+// MPFR they are not checked.
+constexpr bool kMpfrHasC23 = MPFR_VERSION >= MPFR_VERSION_NUM(4, 2, 0);
+
+constexpr bool Checked(Function f) {
+  return kMpfrHasC23 ||
+         (f != Function::kExp2m1 && f != Function::kExp10m1 &&
+          f != Function::kLog2p1 && f != Function::kLog10p1);
+}
+
 constexpr Function kFunctions[] = {
     Function::kExp,   Function::kExp2,  Function::kExpm1, Function::kLog,
     Function::kLog2,  Function::kLog10, Function::kLog1p, Function::kSinh,
@@ -119,6 +129,7 @@ int ApplyMpfr(Function f, mpfr_ptr result, mpfr_srcptr x, mpfr_rnd_t rnd) {
       return mpfr_atanh(result, x, rnd);
     case Function::kExp10:
       return mpfr_exp10(result, x, rnd);
+#if MPFR_VERSION >= MPFR_VERSION_NUM(4, 2, 0)
     case Function::kExp2m1:
       return mpfr_exp2m1(result, x, rnd);
     case Function::kExp10m1:
@@ -127,6 +138,13 @@ int ApplyMpfr(Function f, mpfr_ptr result, mpfr_srcptr x, mpfr_rnd_t rnd) {
       return mpfr_log2p1(result, x, rnd);
     case Function::kLog10p1:
       return mpfr_log10p1(result, x, rnd);
+#else
+    case Function::kExp2m1:
+    case Function::kExp10m1:
+    case Function::kLog2p1:
+    case Function::kLog10p1:
+      break;  // Not checked.
+#endif
   }
   return 0;
 }
@@ -329,6 +347,7 @@ template <class F>
 void CheckExhaustively() {
   const limb_t count = limb_t{1} << (F::kPrecision + F::kExponentBits);
   for (const Function f : kFunctions) {
+    if (!Checked(f)) continue;
     for (limb_t bits = 0; bits < count; ++bits) {
       if (!CheckAllModes(f, F::from_bits({bits}))) return;
     }
@@ -412,6 +431,7 @@ void CheckRandomly(int iterations, limb_t seed) {
   Random random(seed);
   const int total = iterations * TestScale();
   for (const Function f : kFunctions) {
+    if (!Checked(f)) continue;
     for (int i = 0; i < total; ++i) {
       if (!CheckAllModes<kLevel>(f, RandomArgument<F>(f, random))) return;
     }
@@ -445,8 +465,10 @@ void CheckIntegerCases() {
     for (int n = -(F::kPrecision + 8); n <= F::kPrecision + 8; ++n) {
       for (const Function f :
            {Function::kExp10, Function::kExp2m1, Function::kExp10m1}) {
+        if (!Checked(f)) continue;
         EXPECT_TRUE(Check(f, F(n), mode)) << Name(f) << " " << n;
       }
+      if (!Checked(Function::kLog2p1)) continue;
       // 2^n - 1, and the powers of two around 2^(P + 4).
       const F power = scalbn(F(1), n);
       EXPECT_TRUE(Check(Function::kLog2p1, power - F(1), mode)) << n;
@@ -454,7 +476,8 @@ void CheckIntegerCases() {
           << n;
     }
     F ten(1);
-    for (int n = 0; n < F::kPrecision / 3 + 4; ++n) {
+    for (int n = 0; n < F::kPrecision / 3 + 4 && Checked(Function::kLog10p1);
+         ++n) {
       EXPECT_TRUE(Check(Function::kLog10p1, ten - F(1), mode)) << n;
       EXPECT_TRUE(Check(Function::kLog10p1, ten, mode)) << n;
       EXPECT_TRUE(Check(Function::kLog10p1, next_up(ten - F(1)), mode)) << n;
@@ -462,8 +485,17 @@ void CheckIntegerCases() {
     }
     for (int n = 1; n < 4; ++n) {
       EXPECT_TRUE(Check(Function::kExp10, F(n * 1000), mode)) << n;
+      if (!Checked(Function::kExp10m1)) continue;
       EXPECT_TRUE(Check(Function::kExp10m1, F(n * 1000 + 1), mode)) << n;
     }
+  }
+}
+
+TEST(MathOracle, MpfrHasC23Functions) {
+  if (!kMpfrHasC23) {
+    GTEST_SKIP() << "MPFR " MPFR_VERSION_STRING " has no exp2m1, exp10m1, "
+                    "log2p1 and log10p1, which came with 4.2.0; they are not "
+                    "checked";
   }
 }
 

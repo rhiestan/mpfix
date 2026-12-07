@@ -479,8 +479,9 @@ void CheckTrigBounds(int iterations, limb_t seed) {
                MPFR_RNDN);
       mpfr_neg(reduced.get(), reduced.get(), MPFR_RNDN);
       mpfr_set(exact.get(), reduced.get(), MPFR_RNDN);
-      Mpfr four(64);
-      mpfr_fmod_ui(quotient.get(), quotient.get(), 4, MPFR_RNDN);
+      Mpfr four(64);  // mpfr_fmod_ui needs MPFR 4.2.
+      mpfr_set_ui(four.get(), 4, MPFR_RNDN);
+      mpfr_fmod(quotient.get(), quotient.get(), four.get(), MPFR_RNDN);
       if (mpfr_sgn(quotient.get()) < 0) {
         mpfr_add_ui(quotient.get(), quotient.get(), 4, MPFR_RNDN);
       }

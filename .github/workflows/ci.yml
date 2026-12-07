@@ -23,6 +23,11 @@ jobs:
             cxx: g++
             testfloat: true
             install: true
+          # The oldest supported GCC, with Ubuntu 22.04's MPFR 4.1 and MPC 1.2.
+          - name: Linux GCC 11
+            os: ubuntu-22.04
+            cc: gcc-11
+            cxx: g++-11
           - name: Linux Clang
             os: ubuntu-24.04
             cc: clang

@@ -125,7 +125,8 @@ as the text `to_string` gives; see [debug/README.md](debug/README.md).
 
 ## Building
 
-The library is header-only and needs nothing but a C++20 compiler: add
+The library is header-only and needs nothing but a C++20 compiler; CI builds
+it with GCC 11 and 13, Clang 18, AppleClang and MSVC 2022. Add
 `include/` to the include path, or link the CMake target `mpfix::mpfix`, from
 `add_subdirectory`, `FetchContent` or an installed copy:
 
@@ -153,7 +154,10 @@ cmake --build --preset windows-clang
 ctest --preset windows-clang
 ```
 
-On Linux and macOS, install GMP, MPFR and MPC with your package manager:
+On Linux and macOS, install GMP, MPFR and MPC with your package manager.
+`exp2m1`, `exp10m1`, `log2p1` and `log10p1` are checked with MPFR 4.2 or later,
+and complex `asin` and `asinh` with MPC 1.3 or later; with older versions, such
+as Ubuntu 22.04's, the tests leave them out:
 
 ```
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DMPFIX_ENABLE_ORACLE=ON

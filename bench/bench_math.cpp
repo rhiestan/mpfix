@@ -142,10 +142,12 @@ void ReportFormat(const char* format) {
        mpfr_exp10, nullptr},
       {"expm1", Range::kSmall, [](const F& x) { return mpfix::expm1(x); },
        mpfr_expm1, nullptr},
+#if MPFR_VERSION >= MPFR_VERSION_NUM(4, 2, 0)  // Older MPFR has no exp2m1.
       {"exp2m1", Range::kSmall, [](const F& x) { return mpfix::exp2m1(x); },
        mpfr_exp2m1, nullptr},
       {"exp10m1", Range::kSmall, [](const F& x) { return mpfix::exp10m1(x); },
        mpfr_exp10m1, nullptr},
+#endif
       {"log", Range::kLog, [](const F& x) { return mpfix::log(x); }, mpfr_log,
        [](const Boost& x) { return Boost(log(x)); }},
       {"log2", Range::kLog, [](const F& x) { return mpfix::log2(x); },
@@ -154,10 +156,12 @@ void ReportFormat(const char* format) {
        mpfr_log10, nullptr},
       {"log1p", Range::kSmall, [](const F& x) { return mpfix::log1p(x); },
        mpfr_log1p, nullptr},
+#if MPFR_VERSION >= MPFR_VERSION_NUM(4, 2, 0)
       {"log2p1", Range::kSmall, [](const F& x) { return mpfix::log2p1(x); },
        mpfr_log2p1, nullptr},
       {"log10p1", Range::kSmall, [](const F& x) { return mpfix::log10p1(x); },
        mpfr_log10p1, nullptr},
+#endif
       {"sinh", Range::kExp, [](const F& x) { return mpfix::sinh(x); },
        mpfr_sinh, [](const Boost& x) { return Boost(sinh(x)); }},
       {"cosh", Range::kExp, [](const F& x) { return mpfix::cosh(x); },

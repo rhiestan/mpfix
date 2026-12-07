@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- `mpfix/complex.h`, and so `mpfix/eigen.h`, compile with GCC 11, whose
+  `std::bit_width` returns unsigned rather than int.
+- The tests build with MPFR 4.1 and MPC 1.2, as on Ubuntu 22.04, leaving out
+  the functions those versions lack or get wrong. CI now also builds with
+  GCC 11 on Ubuntu 22.04.
+
 ## 0.2.0 (2026-12-03)
 
 ### Double

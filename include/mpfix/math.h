@@ -405,7 +405,8 @@ W ExpM1Kernel(const W& r, int& units) {
   int log2_factorial = 1;  // A lower bound on log2((n + 1)!).
   while (n * scale + log2_factorial < Constants::kPrecision + 3) {
     ++n;
-    log2_factorial += std::bit_width(static_cast<unsigned>(n + 1)) - 1;
+    log2_factorial +=
+        static_cast<int>(std::bit_width(static_cast<unsigned>(n + 1))) - 1;
   }
 
   // e^x - 1 = x H(x) for H(x) = sum over i < n of x^i / (i + 1)!, which is
@@ -414,7 +415,7 @@ W ExpM1Kernel(const W& r, int& units) {
   // it and the product add 2 u.
   constexpr std::size_t kN = W::kLimbs;
   const auto d = [](int j) { return static_cast<limb_t>(j + 1); };
-  const int k = SeriesBlock(n, std::bit_width(d(n)));
+  const int k = SeriesBlock(n, static_cast<int>(std::bit_width(d(n))));
   std::array<FixedLimbs<kN>, 17> powers;
   powers[1] = ToFixed<kN>(abs(x));
   for (int i = 2; i <= k; ++i) {
@@ -750,7 +751,7 @@ F ZivEvaluate(const Level& level) {
 
 // The lost bits for an error of `units` u, with a margin.
 constexpr int LostBits(int units) {
-  return std::bit_width(static_cast<unsigned>(units)) + 2;
+  return static_cast<int>(std::bit_width(static_cast<unsigned>(units))) + 2;
 }
 
 // Rounds v + t for a nonzero finite v and a t with sign `t_positive` and
@@ -783,7 +784,9 @@ F RoundTiny(bool negative, const Env& env) {
 
 // The lost bits for an error of `units` u, with a margin.
 inline int LostBitsWide(std::int64_t units) {
-  return std::bit_width(static_cast<std::uint64_t>(units)) + 2;
+  return static_cast<int>(
+             std::bit_width(static_cast<std::uint64_t>(units))) +
+         2;
 }
 
 // Rounds w, a value truncated towards zero, to F with the given sign. `sticky`
@@ -1490,13 +1493,14 @@ W SinSeries(const W& b) {
   int log2_factorial = 2;  // A lower bound on log2((2n + 1)!).
   while (2 * n * scale + log2_factorial < W::kPrecision + 4) {
     ++n;
-    log2_factorial += std::bit_width(static_cast<unsigned>(2 * n)) - 1 +
-                      std::bit_width(static_cast<unsigned>(2 * n + 1)) - 1;
+    log2_factorial +=
+        static_cast<int>(std::bit_width(static_cast<unsigned>(2 * n))) - 1 +
+        static_cast<int>(std::bit_width(static_cast<unsigned>(2 * n + 1))) - 1;
   }
   const auto d = [](int j) {
     return static_cast<limb_t>(2 * j) * static_cast<limb_t>(2 * j + 1);
   };
-  const int k = SeriesBlock(n, std::bit_width(d(n)));
+  const int k = SeriesBlock(n, static_cast<int>(std::bit_width(d(n))));
   std::array<FixedLimbs<kN>, 17> powers;
   powers[1] = ToFixed<kN>(b * b);
   for (int i = 2; i <= k; ++i) {
@@ -1818,7 +1822,8 @@ W AtanSeries(const W& t) {
   // relative to t.
   const int scale = -(t.raw_exponent() + 1);
   const int n = (W::kPrecision + 4 + 2 * scale - 1) / (2 * scale);
-  const int k = SeriesBlock(n, std::bit_width(static_cast<unsigned>(2 * n + 1)));
+  const int k = SeriesBlock(
+      n, static_cast<int>(std::bit_width(static_cast<unsigned>(2 * n + 1))));
   std::array<FixedLimbs<kN>, 17> powers{};
   powers[0][kN] = 1;
   powers[1] = ToFixed<kN>(t * t);
