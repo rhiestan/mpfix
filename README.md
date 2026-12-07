@@ -44,6 +44,14 @@ binary256 s = mpfix::sin(binary256(1e300));  // Correct to the last bit.
 binary256 p = mpfix::pi<binary256>();
 ```
 
+The first call to a function in a format builds its tables and constants, in
+a few milliseconds. `sin`, `cos` and `tan` of arguments beyond about 2^32000,
+which binary256 and binary512 reach but binary128 does not, need more digits
+of 2/pi than that. They are computed when first needed and kept, which makes
+that call slow: up to about 0.3 s for binary256's largest arguments, and 8 s
+for binary512's. This holds a lock, so other threads that need those digits
+wait as well.
+
 `to_chars` and `from_chars` follow `<charconv>`, with an optional `Context`.
 The formats are `binary128`, `binary256` and `binary512`, or any
 `mpfix::Float<P, E>`. `std::numeric_limits` is specialized for all of them.

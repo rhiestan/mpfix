@@ -23,6 +23,13 @@
 // entries, built on the first call in each format along with the constants:
 // about 0.5 ms for binary128 and 4 ms for binary512. Formats with more than 26
 // exponent bits are not supported.
+//
+// sin, cos and tan reduce arguments with 2/pi, whose first 32768 bits are
+// computed on the first call, in about 3 ms. Arguments with binary exponents
+// above about 32000, which binary256 and binary512 reach but binary128 does
+// not, need more bits, computed under a lock when first needed and kept (see
+// pi.h): the first such call takes up to about 0.3 s at binary256 and 8 s at
+// binary512, and other threads that need those bits wait for it.
 
 #ifndef MPFIX_MATH_H_
 #define MPFIX_MATH_H_
