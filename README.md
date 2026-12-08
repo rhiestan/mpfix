@@ -1,7 +1,7 @@
 # mpfix
 
 Fixed-size IEEE 754 floating-point types for C++, built for speed at 128 to 512
-bits. Version 0.2.1: see [CHANGELOG.md](CHANGELOG.md), and
+bits. Version 0.2.2: see [CHANGELOG.md](CHANGELOG.md), and
 [docs/PLAN.md](docs/PLAN.md) for the plan.
 
 ## Use
@@ -134,9 +134,10 @@ as the text `to_string` gives; see [debug/README.md](debug/README.md).
 ## Building
 
 The library is header-only and needs nothing but a C++20 compiler; CI builds
-it with GCC 11 and 13, Clang 18, AppleClang and MSVC 2022. Add
-`include/` to the include path, or link the CMake target `mpfix::mpfix`, from
-`add_subdirectory`, `FetchContent` or an installed copy:
+it with GCC 11 and 13, Clang 18, AppleClang and MSVC 2022, and it has also
+been tested with GCC 10. Add `include/` to the include path, or link the CMake
+target `mpfix::mpfix`, from `add_subdirectory`, `FetchContent` or an installed
+copy:
 
 ```
 cmake -S . -B build -DMPFIX_BUILD_TESTS=OFF
@@ -165,7 +166,9 @@ ctest --preset windows-clang
 On Linux and macOS, install GMP, MPFR and MPC with your package manager.
 `exp2m1`, `exp10m1`, `log2p1` and `log10p1` are checked with MPFR 4.2 or later,
 and complex `asin`, `acos`, `asinh` and `acosh` with MPC 1.3 or later; with
-older versions, such as Ubuntu 22.04's, the tests leave them out:
+older versions, such as Ubuntu 22.04's, the tests leave them out. MPFR 4.0
+fails an assertion on some erf and gamma arguments, so with it three of those
+tests are skipped:
 
 ```
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DMPFIX_ENABLE_ORACLE=ON

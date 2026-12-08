@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.2 (2026-12-08)
+
+### Fixed
+
+- mpfix compiles with GCC 10, which checks the `explicit` specifier of the
+  converting constructor before its constraint and whose standard library has
+  no `std::bit_cast`. Tested with GCC 10.2 on Debian 11 and GCC 10.3 on
+  Ubuntu 18.04.
+- The tests build and run with MPFR 4.0, MPC 1.1 and Python 3.6, as on
+  Ubuntu 18.04. With MPFR before 4.1.0, which fails an assertion on some of
+  their arguments, three erf and gamma oracle tests are skipped.
+
 ## 0.2.1 (2026-12-07)
 
 ### Fixed
