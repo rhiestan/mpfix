@@ -24,6 +24,12 @@ enum class Function { kErf, kErfc, kTgamma, kLgamma };
 constexpr Function kFunctions[] = {Function::kErf, Function::kErfc,
                                    Function::kTgamma, Function::kLgamma};
 
+// MPFR 4.0 aborts with "uceil_log2.c:40: MPFR assertion failed: exp < 1023"
+// on some of the arguments below; 4.1.0 does not.
+constexpr bool kMpfrIsReliable = MPFR_VERSION >= MPFR_VERSION_NUM(4, 1, 0);
+constexpr const char* kMpfrSkipReason =
+    "MPFR " MPFR_VERSION_STRING " fails an assertion here; this needs 4.1.0";
+
 const char* Name(Function f) {
   switch (f) {
     case Function::kErf:
@@ -274,7 +280,10 @@ void CheckRandomly(int iterations, limb_t seed) {
 }
 
 TEST(SpecialOracle, RandomBinary128) { CheckRandomly<binary128>(1500, 1); }
-TEST(SpecialOracle, RandomBinary256) { CheckRandomly<binary256>(400, 2); }
+TEST(SpecialOracle, RandomBinary256) {
+  if (!kMpfrIsReliable) GTEST_SKIP() << kMpfrSkipReason;
+  CheckRandomly<binary256>(400, 2);
+}
 TEST(SpecialOracle, RandomBinary512) { CheckRandomly<binary512>(100, 3); }
 TEST(SpecialOracle, RandomOtherFormats) {
   CheckRandomly<Float<53, 11>>(2000, 4);
@@ -283,6 +292,7 @@ TEST(SpecialOracle, RandomOtherFormats) {
 }
 
 TEST(SpecialOracle, LaterLevels) {
+  if (!kMpfrIsReliable) GTEST_SKIP() << kMpfrSkipReason;
   CheckRandomly<Float<11, 5>, 2>(1000, 7);
   CheckRandomly<Float<11, 5>, 4>(1000, 8);
   CheckRandomly<binary128, 2>(100, 9);
@@ -382,6 +392,7 @@ void CheckSpecialBounds(int iterations, limb_t seed) {
 }
 
 TEST(SpecialKernels, StayWithinTheirErrorBounds) {
+  if (!kMpfrIsReliable) GTEST_SKIP() << kMpfrSkipReason;
   CheckSpecialBounds<Float<11, 5>, detail::MathWorking<Float<11, 5>, 1>>(500,
                                                                          20);
   CheckSpecialBounds<binary128, detail::MathWorking<binary128, 1>>(300, 21);

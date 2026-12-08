@@ -54,7 +54,9 @@ bool WithinOne(const BigUint& v, std::size_t bits,
   SetMpfr(value.get(), v);
   Mpfr difference(precision);
   mpfr_sub(difference.get(), value.get(), exact.get(), MPFR_RNDN);
-  return mpfr_cmpabs_ui(difference.get(), 1) < 0;
+  // Not mpfr_cmpabs_ui, which needs MPFR 4.1.
+  mpfr_abs(difference.get(), difference.get(), MPFR_RNDN);
+  return mpfr_cmp_ui(difference.get(), 1) < 0;
 }
 
 TEST(PiFixedPoint, MatchesMpfr) {

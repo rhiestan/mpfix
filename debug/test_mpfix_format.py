@@ -14,8 +14,9 @@ import mpfix_format  # noqa: E402
 
 
 def main():
-    output = subprocess.run([sys.argv[1]], check=True, capture_output=True,
-                            text=True).stdout
+    # Not capture_output and text, which need Python 3.7.
+    output = subprocess.run([sys.argv[1]], check=True, stdout=subprocess.PIPE,
+                            universal_newlines=True).stdout
     checked = 0
     failures = []
     for line in output.splitlines():
