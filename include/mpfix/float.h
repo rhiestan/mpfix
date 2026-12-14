@@ -875,7 +875,10 @@ class Float {
   static constexpr Float FromParts(bool negative, std::int32_t exponent,
                                    const Limbs& limbs) noexcept {
     Float result;
-    result.limbs_ = limbs;
+    // Limb by limb: a whole-array copy may become a wide vector load of limbs
+    // that were just stored one at a time, which the processor cannot forward.
+    // It then waits for the stores to reach the cache.
+    for (std::size_t i = 0; i < kLimbs; ++i) result.limbs_[i] = limbs[i];
     result.biased_exponent_ = Bias(exponent);
     result.negative_ = negative ? 1 : 0;
     return result;

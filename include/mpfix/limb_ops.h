@@ -37,6 +37,15 @@
 #define MPFIX_GNU_ASM 0
 #endif
 
+// GCC itself, not Clang posing as it. GCC compiles _addcarry_u64,
+// _subborrow_u64 and _mulx_u64 poorly: their results go through memory, and the
+// carry flag through a register. Other code is used for it instead.
+#if defined(__GNUC__) && !defined(__clang__)
+#define MPFIX_PLAIN_GCC 1
+#else
+#define MPFIX_PLAIN_GCC 0
+#endif
+
 #if defined(_MSC_VER)
 #include <intrin.h>
 #elif MPFIX_ARCH_X64
@@ -141,7 +150,8 @@ constexpr limb_t div_2by1(limb_t hi, limb_t lo, limb_t d,
 
 namespace detail {
 
-#if MPFIX_GNU_ASM && MPFIX_ARCH_X64 && !defined(_MSC_VER) && !defined(__BMI2__)
+#if MPFIX_GNU_ASM && MPFIX_ARCH_X64 && !defined(_MSC_VER) && \
+    (MPFIX_PLAIN_GCC || !defined(__BMI2__))
 MPFIX_ALWAYS_INLINE limb_t mul_wide_asm(limb_t a, limb_t b,
                                         limb_t& hi) noexcept {
   limb_t lo;
@@ -174,7 +184,14 @@ MPFIX_ALWAYS_INLINE limb_t div_2by1_asm(limb_t hi, limb_t lo, limb_t d,
 MPFIX_ALWAYS_INLINE constexpr limb_t adc(limb_t a, limb_t b,
                                          carry_t& carry) noexcept {
   if (std::is_constant_evaluated()) return detail::portable::adc(a, b, carry);
-#if MPFIX_ARCH_X64
+#if MPFIX_ARCH_X64 && MPFIX_PLAIN_GCC
+  limb_t partial;
+  limb_t sum;
+  const bool first = __builtin_add_overflow(a, b, &partial);
+  const bool second = __builtin_add_overflow(partial, limb_t{carry}, &sum);
+  carry = static_cast<carry_t>(first | second);
+  return sum;
+#elif MPFIX_ARCH_X64
   unsigned long long sum = 0;
   carry = _addcarry_u64(carry, a, b, &sum);
   return sum;
@@ -192,7 +209,15 @@ MPFIX_ALWAYS_INLINE constexpr limb_t adc(limb_t a, limb_t b,
 MPFIX_ALWAYS_INLINE constexpr limb_t sbb(limb_t a, limb_t b,
                                          carry_t& borrow) noexcept {
   if (std::is_constant_evaluated()) return detail::portable::sbb(a, b, borrow);
-#if MPFIX_ARCH_X64
+#if MPFIX_ARCH_X64 && MPFIX_PLAIN_GCC
+  limb_t partial;
+  limb_t difference;
+  const bool first = __builtin_sub_overflow(a, b, &partial);
+  const bool second =
+      __builtin_sub_overflow(partial, limb_t{borrow}, &difference);
+  borrow = static_cast<carry_t>(first | second);
+  return difference;
+#elif MPFIX_ARCH_X64
   unsigned long long difference = 0;
   borrow = _subborrow_u64(borrow, a, b, &difference);
   return difference;
@@ -215,7 +240,7 @@ MPFIX_ALWAYS_INLINE constexpr limb_t mul_wide(limb_t a, limb_t b,
   const limb_t low = _umul128(a, b, &high);
   hi = high;
   return low;
-#elif MPFIX_ARCH_X64 && defined(__BMI2__)
+#elif MPFIX_ARCH_X64 && defined(__BMI2__) && !MPFIX_PLAIN_GCC
   unsigned long long high = 0;
   const limb_t low = _mulx_u64(a, b, &high);
   hi = high;
