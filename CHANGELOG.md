@@ -4,7 +4,8 @@
 
 ### Performance
 
-- Results are built limb by limb, which avoids a store-forwarding stall. With
+- Results of formats up to 256 bits are built limb by limb, which avoids a
+  store-forwarding stall. With
   GCC 10 at `-O3 -march=native`, binary128 `add` went from 12 to 8 ns and a
   chain of multiplies and adds from about 10 to 5.5 ns per operation. Basic
   arithmetic with MSVC is 10 to 20% faster, but the division latency only 6%.
