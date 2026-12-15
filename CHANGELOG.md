@@ -1,14 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.2.3 (2026-12-15)
 
 ### Performance
 
 - Results of formats up to 256 bits are built limb by limb, which avoids a
-  store-forwarding stall. With
-  GCC 10 at `-O3 -march=native`, binary128 `add` went from 12 to 8 ns and a
-  chain of multiplies and adds from about 10 to 5.5 ns per operation. Basic
-  arithmetic with MSVC is 10 to 20% faster, but the division latency only 6%.
+  store-forwarding stall. With GCC 10 at `-O3 -march=native`, binary128 `add`
+  went from 12 to 8 ns and a chain of multiplies and adds from about 10 to
+  5.5 ns per operation. Basic arithmetic with MSVC is 10 to 20% faster, and
+  the latency of division 6%. Clang is unchanged.
 - With GCC on x86-64, carries and wide products no longer use `_addcarry_u64`,
   `_subborrow_u64` and `_mulx_u64`, which it compiles poorly. With the change
   above, binary128 `exp` went from 707 to 529 ns, `sin` from 906 to 636 ns and
